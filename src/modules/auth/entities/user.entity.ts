@@ -1,7 +1,10 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { Entreprise } from '../../entreprises/entities/entreprise.entity';
+import { ManyToOne } from 'typeorm';
 
 @Entity('users')
 export class User {
+
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -17,9 +20,20 @@ export class User {
   @Column()
   password: string;
 
-  @Column({ default: 'USER' })
-  role: string;
+  @Column({
+    type: 'enum',
+    enum: ['OWNER', 'EMPLOYEE', 'ADMIN'],
+    default: 'EMPLOYEE',
+  })
+  role: 'OWNER' | 'EMPLOYEE' | 'ADMIN';
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @ManyToOne(
+  () => Entreprise,
+  (entreprise) => entreprise.users,
+  { nullable: true }
+)
+entreprise: Entreprise;
 }

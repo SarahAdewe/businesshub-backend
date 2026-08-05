@@ -28,6 +28,7 @@ export class AuthService {
       prenom: registerDto.prenom,
       email: registerDto.email,
       password: hashedPassword,
+      role: 'OWNER',
     });
 
     return this.userRepository.save(user);
