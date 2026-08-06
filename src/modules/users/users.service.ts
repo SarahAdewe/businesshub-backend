@@ -4,93 +4,131 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
 import { User } from '../auth/entities/user.entity';
-import { CreateUserDto } from './dto/create-user.dto';
-import { BadRequestException } from '@nestjs/common';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
+
 
 @Injectable()
 export class UsersService {
 
   constructor(
     @InjectRepository(User)
-    private userRepository: Repository<User>,
+    private readonly userRepository: Repository<User>,
   ) {}
 
 
+  // Recherche utilisateur par email
+  async findByEmail(email: string) {
+    return await this.userRepository.findOne({
+      where: { email },
+      relations: {
+  entreprise: true
+}
+    });
+  }
+
+
+  // Recherche utilisateur par ID
+  async findById(id: number) {
+    return await this.userRepository.findOne({
+      where: { id },
+     relations: {
+  entreprise: true
+}
+    });
+  }
+
+
+  // Création d'un employé par un OWNER
   async createEmployee(
+    createEmployeeDto: CreateEmployeeDto,
     ownerId: number,
-    createUserDto: CreateUserDto,
   ) {
 
-    const owner = await this.userRepository.findOne({
-  where: {
-    id: ownerId,
-  },
-  relations: {
-    entreprise: true,
-  },
-});
+    const owner = await this.findById(ownerId);
+
 
     if (!owner) {
-      throw new NotFoundException('Propriétaire introuvable');
+      throw new NotFoundException(
+        'Utilisateur propriétaire introuvable',
+      );
     }
 
 
     if (!owner.entreprise) {
       throw new NotFoundException(
-        'Aucune entreprise associée à cet utilisateur',
+        'Le propriétaire n’a pas d’entreprise associée',
       );
     }
-    const existingUser = await this.userRepository.findOne({
-  where: {
-    email: createUserDto.email,
-  },
-});
 
-if (existingUser) {
-  throw new BadRequestException('Cet email existe déjà');
-}
+
+    const existingUser = await this.findByEmail(
+      createEmployeeDto.email,
+    );
+
+
+    if (existingUser) {
+      throw new Error(
+        'Cet email existe déjà',
+      );
+    }
+
 
     const hashedPassword = await bcrypt.hash(
-      createUserDto.password,
+      createEmployeeDto.password,
       10,
     );
 
 
     const employee = this.userRepository.create({
-      nom: createUserDto.nom,
-      prenom: createUserDto.prenom,
-      email: createUserDto.email,
+
+      nom: createEmployeeDto.nom,
+
+      prenom: createEmployeeDto.prenom,
+
+      email: createEmployeeDto.email,
+
       password: hashedPassword,
+
       role: 'EMPLOYEE',
+
       entreprise: owner.entreprise,
+
     });
 
 
-    return this.userRepository.save(employee);
+    const savedEmployee =
+      await this.userRepository.save(employee);
+
+
+
+    // Ne pas retourner le mot de passe
+    const { password, ...result } = savedEmployee;
+
+
+    return result;
+
   }
+
+
+
+  // Profil utilisateur connecté
   async getProfile(userId: number) {
 
-  const user = await this.userRepository.findOne({
-    where: {
-      id: userId,
-    },
-    relations: {
-      entreprise: true,
-    },
-  });
+    const user = await this.findById(userId);
 
-  if (!user) {
-    throw new NotFoundException('Utilisateur introuvable');
+
+    if (!user) {
+      throw new NotFoundException(
+        'Utilisateur introuvable',
+      );
+    }
+
+
+    const { password, ...profile } = user;
+
+
+    return profile;
+
   }
-
-  return {
-    id: user.id,
-    nom: user.nom,
-    prenom: user.prenom,
-    email: user.email,
-    role: user.role,
-    entreprise: user.entreprise,
-  };
-}
 
 }
