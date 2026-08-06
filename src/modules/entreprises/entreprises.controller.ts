@@ -1,9 +1,10 @@
-import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Body, Get , UseGuards , Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { EntreprisesService } from './entreprises.service';
 import { CreateEntrepriseDto } from './dto/create-entreprise.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
 
 @ApiTags('Entreprises')
 @ApiBearerAuth()
@@ -26,4 +27,11 @@ export class EntreprisesController {
       createEntrepriseDto,
     );
   }
+  @Roles('OWNER')
+@Get('test-owner')
+testOwner() {
+  return {
+    message: 'Accès réservé aux OWNER'
+  };
+}
 }
