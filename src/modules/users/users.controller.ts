@@ -1,13 +1,16 @@
-import { Controller,Post, Body, Req, UseGuards, Get } from '@nestjs/common';
-
+import { Controller, Post, Body, Req, UseGuards, Get, Patch, Param, Delete } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { UsersService } from './users.service';
-import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { CreateUserDto } from './dto/create-user.dto';
 
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
+
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
 
 
 @ApiTags('Users')
@@ -46,5 +49,38 @@ export class UsersController {
     );
 
   }
+@Get()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('OWNER')
+findAll(@Req() req) {
 
+  return this.usersService.findAllByEntreprise(
+    req.user.userId,
+  );
+
+}
+@Patch(':id')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('OWNER')
+updateEmployee(
+  @Param('id') id: number,
+  @Body() updateUserDto: UpdateUserDto,
+) {
+
+  return this.usersService.updateEmployee(
+    id,
+    updateUserDto,
+  );
+
+}
+@Delete(':id')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('OWNER')
+removeEmployee(
+  @Param('id') id: number,
+) {
+
+  return this.usersService.removeEmployee(id);
+
+}
 }

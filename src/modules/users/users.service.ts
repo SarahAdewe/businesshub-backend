@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 
 import { User } from '../auth/entities/user.entity';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 
 @Injectable()
@@ -130,5 +131,89 @@ export class UsersService {
     return profile;
 
   }
+  async findAllByEntreprise(ownerId: number) {
 
+  const owner = await this.findById(ownerId);
+
+  if (!owner) {
+    throw new NotFoundException(
+      'Utilisateur introuvable',
+    );
+  }
+
+  if (!owner.entreprise) {
+    throw new NotFoundException(
+      'Aucune entreprise associée',
+    );
+  }
+
+  const users = await this.userRepository.find({
+    where: {
+      entreprise: {
+        id: owner.entreprise.id,
+      },
+    },
+    relations: {
+      entreprise: true,
+    },
+  });
+
+
+  return users.map(user => {
+
+    const { password, ...result } = user;
+
+    return result;
+
+  });
+
+}
+async updateEmployee(
+  id: number,
+  updateUserDto: UpdateUserDto,
+) {
+
+  const user = await this.userRepository.findOne({
+    where: {
+      id,
+    },
+  });
+
+  if (!user) {
+    throw new NotFoundException(
+      'Utilisateur introuvable',
+    );
+  }
+
+
+  Object.assign(user, updateUserDto);
+
+
+  return await this.userRepository.save(user);
+
+}
+async removeEmployee(id: number) {
+
+  const user = await this.userRepository.findOne({
+    where: {
+      id,
+    },
+  });
+
+
+  if (!user) {
+    throw new NotFoundException(
+      'Utilisateur introuvable',
+    );
+  }
+
+
+  await this.userRepository.remove(user);
+
+
+  return {
+    message: 'Employé supprimé avec succès',
+  };
+
+}
 }
