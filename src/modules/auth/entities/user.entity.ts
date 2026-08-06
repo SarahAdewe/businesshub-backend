@@ -1,6 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import {Entity,PrimaryGeneratedColumn,Column,CreateDateColumn,ManyToOne,} from 'typeorm';
 import { Entreprise } from '../../entreprises/entities/entreprise.entity';
-import { ManyToOne } from 'typeorm';
+import { UserStatus } from '../../../common/enums/user-status.enum';
+
 
 @Entity('users')
 export class User {
@@ -27,13 +28,37 @@ export class User {
   })
   role: 'OWNER' | 'EMPLOYEE' | 'ADMIN';
 
+  // Nouveau : statut du compte
+  @Column({
+  type: 'enum',
+  enum: UserStatus,
+  default: UserStatus.ACTIVE,
+})
+status: UserStatus;
+
+  // Nouveau : téléphone
+  @Column({ nullable: true })
+  telephone: string;
+
+  // Nouveau : adresse
+  @Column({ nullable: true })
+  adresse: string;
+
+  // Nouveau : photo de profil
+  @Column({ nullable: true })
+  photo: string;
+
+  // Nouveau : dernière connexion
+  @Column({ type: 'timestamp', nullable: true })
+  lastLogin: Date;
+
   @CreateDateColumn()
   createdAt: Date;
 
   @ManyToOne(
-  () => Entreprise,
-  (entreprise) => entreprise.users,
-  { nullable: true }
-)
-entreprise: Entreprise;
+    () => Entreprise,
+    (entreprise) => entreprise.users,
+    { nullable: true },
+  )
+  entreprise: Entreprise;
 }

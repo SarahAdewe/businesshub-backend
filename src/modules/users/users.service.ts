@@ -6,6 +6,8 @@ import * as bcrypt from 'bcrypt';
 import { User } from '../auth/entities/user.entity';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UserStatus } from '../../common/enums/user-status.enum';
 
 
 @Injectable()
@@ -215,5 +217,98 @@ async removeEmployee(id: number) {
     message: 'Employé supprimé avec succès',
   };
 
+}
+async updateProfile(userId: number, updateProfileDto: UpdateProfileDto) {
+
+  const user = await this.userRepository.findOne({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new NotFoundException('Utilisateur introuvable');
+  }
+
+  user.telephone = updateProfileDto.telephone ?? user.telephone;
+  user.adresse = updateProfileDto.adresse ?? user.adresse;
+  user.photo = updateProfileDto.photo ?? user.photo;
+
+  return await this.userRepository.save(user);
+}
+async activateUser(id: number) {
+  const user = await this.userRepository.findOne({
+    where: { id },
+  });
+
+  if (!user) {
+    throw new NotFoundException('Utilisateur introuvable');
+  }
+
+  user.status = UserStatus.ACTIVE;
+
+  await this.userRepository.save(user);
+
+  return {
+    message: 'Utilisateur activé avec succès',
+  };
+}
+
+
+async deactivateUser(id: number) {
+  const user = await this.userRepository.findOne({
+    where: { id },
+  });
+
+  if (!user) {
+    throw new NotFoundException('Utilisateur introuvable');
+  }
+
+  user.status = UserStatus.INACTIVE;
+
+  await this.userRepository.save(user);
+
+  return {
+    message: 'Utilisateur désactivé avec succès',
+  };
+}
+async findOne(id: number) {
+  const user = await this.userRepository.findOne({
+    where: { id },
+    relations: {
+      entreprise: true,
+    },
+  });
+
+  if (!user) {
+    throw new NotFoundException('Utilisateur introuvable');
+  }
+
+  const { password, ...userWithoutPassword } = user;
+
+  return userWithoutPassword;
+}
+async updateRole(id: number, role: 'OWNER' | 'EMPLOYEE' | 'ADMIN') {
+
+  const user = await this.userRepository.findOne({
+    where: { id },
+  });
+
+  if (!user) {
+    throw new NotFoundException('Utilisateur introuvable');
+  }
+
+  user.role = role;
+
+  await this.userRepository.save(user);
+
+  return {
+    message: 'Rôle utilisateur modifié avec succès',
+    user: {
+      id: user.id,
+      nom: user.nom,
+      prenom: user.prenom,
+      email: user.email,
+      role: user.role,
+    },
+  };
 }
 }
