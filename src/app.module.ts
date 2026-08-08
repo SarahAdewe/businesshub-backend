@@ -5,6 +5,11 @@ import { AuthModule } from './modules/auth/auth.module';
 import { EntreprisesModule } from './modules/entreprises/entreprises.module';
 import { UsersModule } from './modules/users/users.module';
 
+import { ProductsModule } from './modules/products/products.module';
+
+import { OrdersModule } from './modules/orders/orders.module';
+
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -31,6 +36,11 @@ import { UsersModule } from './modules/users/users.module';
     EntreprisesModule,
 
     UsersModule,
+
+
+
+    OrdersModule,
+
   ],
 })
 export class AppModule {}
