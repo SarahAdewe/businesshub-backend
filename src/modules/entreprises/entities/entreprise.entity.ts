@@ -2,6 +2,9 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeor
 import { OneToMany } from 'typeorm';
 import { User } from '../../auth/entities/user.entity';
 import { Product } from '../../products/entities/product.entity';
+import { Category } from '../../categories/entities/category.entity';
+import { Stock } from '../../stock/entities/stock.entity';
+import { Client } from '../../clients/entities/client.entity';
 
 @Entity('entreprises')
 export class Entreprise {
@@ -34,4 +37,14 @@ users: User[];
   (product) => product.entreprise,
 )
 products: Product[];
+
+@OneToMany(() => Category, (category) => category.entreprise)
+categories: Category[];
+
+@OneToMany(() => Stock, (stock) => stock.entreprise)
+stocks: Stock[];
+
+@OneToMany(() => Client, (client) => client.entreprise)
+clients: Client[];
+
 }

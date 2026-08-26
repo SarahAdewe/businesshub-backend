@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 
 import { Entreprise } from '../../entreprises/entities/entreprise.entity';
+import { Category } from '../../categories/entities/category.entity';
 
 @Entity('products')
 export class Product {
@@ -34,4 +35,7 @@ export class Product {
     { nullable: false },
   )
   entreprise: Entreprise;
+
+@ManyToOne(() => Category, (category) => category.products, { nullable: true })
+category: Category;
 }
