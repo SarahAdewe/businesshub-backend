@@ -8,6 +8,10 @@ import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 
 import { OrdersModule } from './modules/orders/orders.module';
+import { SalesModule } from './modules/sales/sales.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+import { ClientsModule } from './modules/clients/clients.module';
+import { StockModule } from './modules/stock/stock.module';
 
 
 @Module({
@@ -40,6 +44,22 @@ import { OrdersModule } from './modules/orders/orders.module';
 
 
     OrdersModule,
+
+
+
+    SalesModule,
+
+
+
+    CategoriesModule,
+
+
+
+    ClientsModule,
+
+
+
+    StockModule,
 
   ],
 })

@@ -16,4 +16,9 @@ export class CreateProductDto {
   @IsNumber()
   @Min(0)
   stock?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  categoryId?: number;  // <-- AJOUTE CETTE LIGNE
 }
