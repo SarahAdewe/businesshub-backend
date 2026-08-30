@@ -4,9 +4,11 @@ import {
   Column,
   CreateDateColumn,
   ManyToOne,
+  OneToOne,
 } from 'typeorm';
-
 import { Entreprise } from '../../entreprises/entities/entreprise.entity';
+import { Category } from '../../categories/entities/category.entity';
+import { Stock } from '../../stock/entities/stock.entity';
 
 @Entity('products')
 export class Product {
@@ -23,15 +25,17 @@ export class Product {
   prix: number;
 
   @Column({ default: 0 })
-  stock: number;
+  stockQuantity: number;  // Renommé pour éviter le conflit
 
   @CreateDateColumn()
   createdAt: Date;
 
-  @ManyToOne(
-    () => Entreprise,
-    (entreprise) => entreprise.products,
-    { nullable: false },
-  )
+  @ManyToOne(() => Entreprise, (entreprise) => entreprise.products, { nullable: false })
   entreprise: Entreprise;
+
+  @ManyToOne(() => Category, (category) => category.products, { nullable: true })
+  category: Category;
+
+  @OneToOne(() => Stock, (stock) => stock.product)
+  stock: Stock;
 }

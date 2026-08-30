@@ -31,16 +31,22 @@ export class AuthService {
       role: 'OWNER',
     });
 
-    return this.userRepository.save(user);
+    const savedUser = await this.userRepository.save(user);
+
+    // Ne jamais renvoyer le hash du mot de passe dans la réponse API
+    const { password, ...result } = savedUser;
+    return result;
   }
 
   async login(loginDto: LoginDto) {
 
-  const user = await this.userRepository.findOne({
-    where: {
-      email: loginDto.email,
-    },
-  });
+  // Le mot de passe a select:false sur l'entité : il faut le redemander
+  // explicitement ici, car c'est le seul endroit qui en a réellement besoin.
+  const user = await this.userRepository
+    .createQueryBuilder('user')
+    .addSelect('user.password')
+    .where('user.email = :email', { email: loginDto.email })
+    .getOne();
 
   if (!user) {
     throw new UnauthorizedException('Email ou mot de passe incorrect');

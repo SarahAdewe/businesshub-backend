@@ -18,7 +18,10 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  // select: false = jamais renvoyé par défaut (find/findOne/relations),
+  // il faut l'inclure explicitement via .addSelect('user.password') quand
+  // on en a réellement besoin (ex: comparaison bcrypt au login).
+  @Column({ select: false })
   password: string;
 
   @Column({
